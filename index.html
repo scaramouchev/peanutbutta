@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" data-region="florida">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peanutbutta, an open-world game in early design</title>
+<meta name="description" content="Come up from nothing. Decide what it costs. An open-world crime and lifestyle game, in early design for PC.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1446'/%3E%3Ccircle cx='16' cy='19' r='9' fill='%23ff8c7a'/%3E%3Crect y='20' width='32' height='12' fill='%23142a45'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<style>
+  @property --sky-1 { syntax: "<color>"; inherits: true; initial-value: #1d1446; }
+  @property --sky-2 { syntax: "<color>"; inherits: true; initial-value: #55276b; }
+  @property --sky-3 { syntax: "<color>"; inherits: true; initial-value: #ff8c7a; }
+  @property --ground { syntax: "<color>"; inherits: true; initial-value: #142a45; }
+  @property --ink { syntax: "<color>"; inherits: true; initial-value: #fff6ee; }
+  @property --accent { syntax: "<color>"; inherits: true; initial-value: #ffb547; }
+
+  :root {
+    --paper: #fff7ef;
+    transition: --sky-1 .7s, --sky-2 .7s, --sky-3 .7s, --ground .7s, --ink .4s, --accent .7s;
+  }
+  html[data-region="south"]     { --sky-1: #8ec5e8; --sky-2: #f7d9d3; --sky-3: #ffb38a; --ground: #35213d; --ink: #2a1636; --accent: #ffc15e; }
+  html[data-region="florida"]   { --sky-1: #1d1446; --sky-2: #55276b; --sky-3: #ff8c7a; --ground: #142a45; --ink: #fff6ee; --accent: #ffb547; }
+  html[data-region="caribbean"] { --sky-1: #63cfd8; --sky-2: #bcecdf; --sky-3: #ffe6a8; --ground: #0b404b; --ink: #07313a; --accent: #ffd25a; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--paper);
+    font: 400 1.125rem/1.6 "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  }
+  .gutter { padding-inline: max(1.25rem, calc((100vw - 68rem) / 2)); }
+
+  .first { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  .hero {
+    flex: 1; display: flex; flex-direction: column;
+    color: var(--ink);
+    background: linear-gradient(var(--sky-1), var(--sky-2) 52%, var(--sky-3));
+  }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.25rem; }
+  .name { font-size: 1.35rem; font-weight: 800; font-stretch: 80%; }
+  .status { font-size: .95rem; }
+  .pitch { padding-top: clamp(.5rem, 3vh, 2.5rem); }
+  h1 {
+    font-size: clamp(2.75rem, min(7.4vw, 11vh), 6rem);
+    line-height: .94; font-weight: 800; font-stretch: 76%; letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  h1 span { display: block; }
+  .pitch p { margin-top: 1rem; max-width: 46ch; }
+  .view { flex: 1; position: relative; min-height: 230px; }
+  .view svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .scene { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
+  html[data-region="south"] .s-south,
+  html[data-region="florida"] .s-florida,
+  html[data-region="caribbean"] .s-caribbean { opacity: 1; transform: none; }
+  .lit { animation: light-up .5s ease both; animation-delay: var(--d); }
+  @keyframes light-up { from { opacity: 0; } }
+
+  .places { padding-block: 1.1rem 1.6rem; }
+  .picker { display: flex; flex-wrap: wrap; gap: .5rem; }
+  button {
+    font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer;
+    min-height: 44px; padding: .4rem 1.1rem; border-radius: 99px;
+    color: var(--paper); background: transparent; border: 2px solid rgb(255 247 239 / .35);
+  }
+  button:hover { border-color: var(--paper); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1f1330; }
+  button:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+  #place-text { margin-top: .8rem; max-width: 62ch; min-height: 3.2em; }
+
+  h2 { font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1; font-weight: 800; font-stretch: 78%; text-wrap: balance; }
+  h3 { font-size: 1.6rem; line-height: 1.15; font-weight: 700; font-stretch: 85%; color: var(--accent); margin-bottom: .75rem; }
+  main section { padding-block: clamp(3.5rem, 9vw, 7rem); border-top: 1px solid rgb(255 247 239 / .18); }
+  .ways { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 5rem); margin-top: 2.5rem; }
+  .straight p { max-width: 36ch; font-size: 1.3rem; line-height: 1.5; }
+  dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: .9rem; border-top: 1px solid rgb(255 247 239 / .18); }
+  dl div:first-child { border-top: 0; padding-top: 0; }
+  dt { font-weight: 700; }
+  .note { margin-top: 2.5rem; max-width: 52ch; }
+  .memory p { margin-top: 1.5rem; max-width: 54ch; font-size: 1.3rem; line-height: 1.55; }
+  footer { padding-block: 2rem 3rem; border-top: 1px solid rgb(255 247 239 / .18); font-size: .95rem; }
+  footer p { max-width: 62ch; }
+
+  @media (max-width: 700px) {
+    .ways { grid-template-columns: 1fr; }
+    dl div { grid-template-columns: 1fr; gap: .15rem; }
+    #place-text { min-height: 4.8em; }
+    .picker { gap: .4rem; }
+    button { flex: 1 0 auto; font-size: .875rem; padding-inline: .35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root, .scene { transition: none; }
+    .scene { transform: none; }
+    .lit { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="first">
+  <header class="hero">
+    <div class="top gutter">
+      <span class="name">Peanutbutta</span>
+      <span class="status">In early design</span>
+    </div>
+    <div class="pitch gutter">
+      <h1><span>Come up from nothing.</span> <span>Decide what it costs.</span></h1>
+      <p>An open-world game about money, loyalty and ambition, planned for PC. Build an honest life, a crooked one, or both.</p>
+    </div>
+    <div class="view">
+      <svg id="art" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Waterfront towers and hotels at night"></svg>
+    </div>
+  </header>
+
+  <div class="places gutter">
+    <div class="picker" role="group" aria-label="Choose a region">
+      <button type="button" data-region="south" aria-pressed="false">South America</button>
+      <button type="button" data-region="florida" aria-pressed="true">South Florida</button>
+      <button type="button" data-region="caribbean" aria-pressed="false">Caribbean</button>
+    </div>
+    <p id="place-text" aria-live="polite">Where you try to make it. Glass towers, marinas, nightclubs, and rent that is due on Friday.</p>
+  </div>
+</div>
+
+<main>
+  <section class="gutter">
+    <h2>Make your money your way</h2>
+    <div class="ways">
+      <div class="straight">
+        <h3>Play it straight</h3>
+        <p>Rent a room, then buy the house. Open a restaurant or a club, pay your staff, take the boat out on Sunday. You never have to break a law.</p>
+      </div>
+      <div>
+        <h3>Or don't</h3>
+        <dl>
+          <div><dt>Contraband</dt><dd>Build a supply business, hire a crew and hold your ground against people who want it.</dd></div>
+          <div><dt>Cons</dt><dd>Talk, type and charm your way to money that belongs to someone else.</dd></div>
+          <div><dt>Heists</dt><dd>Pick a target, plan your way in, and have a way out ready.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="note">Each path earns its own reputation. Being good at one doesn't make you good at another.</p>
+  </section>
+
+  <section class="memory gutter">
+    <h2>People remember</h2>
+    <p>Rivals keep making deals while you're out of town. Lose the police on Tuesday and your file is still open on Friday. Cross a friend and you may not learn what it cost until much later.</p>
+  </section>
+</main>
+
+<footer class="gutter">
+  <p>Peanutbutta is a working title. The game is in early design, with nothing to download and no release date yet.</p>
+</footer>
+
+<script>
+(() => {
+  const svg = document.getElementById("art");
+  let seed = 11;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const pick = list => list[Math.floor(rnd() * list.length)];
+
+  const add = (parent, tag, attrs) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    parent.appendChild(node);
+    return node;
+  };
+  const rect = (g, x, y, width, height, fill, more = {}) => add(g, "rect", { x, y, width, height, fill, ...more });
+  const poly = (g, points, fill, more = {}) => add(g, "polygon", { points: points.join(" "), fill, ...more });
+  const circle = (g, cx, cy, r, fill, more = {}) => add(g, "circle", { cx, cy, r, fill, ...more });
+  const path = (g, d, fill, more = {}) => add(g, "path", { d, fill, ...more });
+  const shade = (hex, f) => "#" + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+
+  // A box with a front, a side and a roof, which gives the flat art some depth.
+  const block = (g, x, base, w, h, color, depth = 14) => {
+    const top = base - h, rise = depth * .6;
+    poly(g, [`${x + w},${top}`, `${x + w + depth},${top - rise}`, `${x + w + depth},${base - rise}`, `${x + w},${base}`], shade(color, .68));
+    poly(g, [`${x},${top}`, `${x + depth},${top - rise}`, `${x + w + depth},${top - rise}`, `${x + w},${top}`], shade(color, .86));
+    rect(g, x, top, w, h, color);
+  };
+
+  const palm = (g, x, base, h, lean, trunk, leaf) => {
+    const tx = x + lean, ty = base - h;
+    path(g, `M${x - 5} ${base} Q${x + lean * .1} ${base - h * .55} ${tx - 2} ${ty} L${tx + 3} ${ty} Q${x + lean * .1 + 9} ${base - h * .55} ${x + 6} ${base}Z`, trunk);
+    [[-58, 20], [-42, -20], [-4, -36], [40, -22], [58, 16]].forEach(([dx, dy]) =>
+      path(g, `M${tx} ${ty} Q${tx + dx * .55} ${ty + dy - 22} ${tx + dx} ${ty + dy + 12} Q${tx + dx * .45} ${ty + dy * .4 - 2} ${tx} ${ty + 5}Z`, leaf));
+    circle(g, tx - 4, ty + 6, 6, trunk);
+    circle(g, tx + 6, ty + 7, 6, trunk);
+  };
+
+  const scene = name => add(svg, "g", { class: `scene s-${name}` });
+  const seam = g => rect(g, 0, 544, 1600, 18, "none", { style: "fill: var(--ground)" });
+
+  // South Florida: towers, pastel hotels and the bay.
+  {
+    const g = scene("florida");
+    circle(g, 800, 330, 150, "#ff9d7e", { opacity: .85 });
+    for (let x = -20; x < 1600; x += 46) {
+      const h = 70 + rnd() * 130;
+      rect(g, x, 440 - h, 34 + rnd() * 14, h, "#45296a");
+    }
+    [[250, 180, 70], [380, 240, 62], [545, 205, 80], [665, 300, 66], [780, 230, 88], [915, 275, 60], [1025, 190, 82], [1180, 250, 66], [1320, 170, 90]].forEach(([x, h, w], i) => {
+      const color = i % 2 ? "#2b3f78" : "#343a80";
+      block(g, x, 440, w, h, color, 18);
+      for (let wy = 440 - h + 14; wy < 418; wy += 20) {
+        for (let wx = x + 10; wx < x + w - 12; wx += 17) {
+          if (rnd() < .5) rect(g, wx, wy, 8, 10, pick(["#ffd98a", "#ffd98a", "#8fe6e0", "#ffa8bd"]), { class: "lit", style: `--d:${(.3 + rnd() * 1.6).toFixed(2)}s` });
+        }
+      }
+    });
+    rect(g, 696, 116, 4, 28, "#ffd98a");
+    [[150, 66, "#ff9fb2"], [330, 84, "#9fe3ce"], [520, 62, "#ffd6a5"], [705, 90, "#ff9fb2"], [900, 68, "#9fe3ce"], [1085, 82, "#ffd6a5"], [1270, 60, "#ff9fb2"], [1440, 76, "#9fe3ce"]].forEach(([x, h, color]) => {
+      block(g, x, 462, 130, h, color, 16);
+      for (let y = 462 - h + 16; y < 450; y += 20) rect(g, x + 8, y, 114, 7, "#3b2f66", { rx: 3 });
+      block(g, x + 56, 462, 18, h + 20, shade(color, .94), 7);
+    });
+    rect(g, 0, 460, 1600, 100, "#173a61");
+    rect(g, 0, 460, 1600, 5, "#f3d2b8");
+    for (let i = 0; i < 70; i++) {
+      const y = 476 + rnd() * 62, spread = 90 + (y - 476) * 3;
+      rect(g, 800 + (rnd() - .5) * spread * 4, y, 20 + rnd() * 50, 3, pick(["#ff8c7a", "#ffb547", "#8fe6e0"]), { rx: 1.5, opacity: .55 });
+    }
+    poly(g, ["940,508", "1130,508", "1108,530", "968,530"], "#fff6ee");
+    poly(g, ["980,508", "1002,490", "1078,490", "1096,508"], "#cfd9ee");
+    poly(g, ["1012,490", "1024,478", "1062,478", "1070,490"], "#fff6ee");
+    rect(g, 994, 496, 82, 6, "#173a61", { rx: 3 });
+    [[235, 462, 120, 14], [535, 464, 160, -18], [600, 464, 118, 12], [1060, 464, 150, 20], [1395, 462, 130, -14]].forEach(p => palm(g, ...p, "#160f33", "#1f1644"));
+    seam(g);
+  }
+
+  // South America: mountains, a packed hillside and a cable car.
+  {
+    const g = scene("south");
+    circle(g, 960, 225, 58, "#fff3cf");
+    path(g, "M0 400 L170 250 L300 340 L470 190 L640 330 L820 260 L1010 350 L1230 170 L1400 300 L1600 230 V560 H0Z", "#a98bb6");
+    path(g, "M0 430 Q170 320 330 390 T660 330 Q820 300 960 370 T1300 340 Q1470 320 1600 380 V560 H0Z", "#6f5c8c");
+    path(g, "M180 560 Q430 470 600 300 Q740 190 900 290 Q1080 440 1420 560Z", "#4f7a5e");
+    const colors = ["#ef6f5b", "#f4b44a", "#4fb3a9", "#f6e5cc", "#c8618f", "#6c8fd1"];
+    for (let row = 0; row < 7; row++) {
+      const base = 312 + row * 36, half = 100 + row * 62;
+      for (let x = 750 - half; x < 750 + half; x += 50) {
+        const w = 30 + rnd() * 14, h = 26 + rnd() * 18, bx = x + rnd() * 8, by = base + rnd() * 9;
+        block(g, bx, by, w, h, pick(colors), 9);
+        rect(g, bx + 7, by - h + 8, 8, 10, "#3a2448");
+        if (w > 36) rect(g, bx + w - 14, by - h + 8, 8, 10, "#3a2448");
+      }
+    }
+    path(g, "M0 505 Q200 440 420 520 T760 560 H0Z", "#3f6650");
+    path(g, "M1080 560 Q1270 450 1600 480 V560Z", "#3f6650");
+    add(g, "line", { x1: 330, y1: 430, x2: 1180, y2: 190, stroke: "#2a1636", "stroke-width": 3 });
+    [[330, 430], [1180, 190]].forEach(([x, y]) => {
+      rect(g, x - 4, y - 6, 8, 130, "#2a1636");
+      rect(g, x - 20, y - 12, 40, 14, "#2a1636", { rx: 3 });
+    });
+    [500, 720, 985].forEach(x => {
+      const y = 430 - (x - 330) * 240 / 850;
+      rect(g, x - 1.5, y, 3, 20, "#2a1636");
+      rect(g, x - 20, y + 18, 40, 30, "#e94f4f", { rx: 9 });
+      rect(g, x - 13, y + 24, 26, 10, "#fff3cf", { rx: 3 });
+    });
+    [[350, 540, 110, -16], [1150, 545, 130, 18]].forEach(p => palm(g, ...p, "#2f2140", "#2c4f3c"));
+    seam(g);
+  }
+
+  // Caribbean: islands, a lighthouse and a painted waterfront.
+  {
+    const g = scene("caribbean");
+    circle(g, 590, 215, 52, "#fff7d1");
+    rect(g, 0, 360, 1600, 200, "#1f9fae");
+    path(g, "M60 362 Q190 250 290 300 Q360 260 500 362Z", "#62b596");
+    path(g, "M930 368 Q1040 260 1120 300 Q1220 230 1420 368Z", "#3f8f6b");
+    path(g, "M1320 362 Q1440 300 1600 340 V362Z", "#62b596");
+    poly(g, ["1174,290", "1184,180", "1206,180", "1216,290"], "#fff7ef");
+    poly(g, ["1178,250", "1180,226", "1210,226", "1212,250"], "#e5604f");
+    rect(g, 1180, 162, 30, 18, "#ffd25a");
+    poly(g, ["1176,162", "1195,144", "1214,162"], "#e5604f");
+    for (let i = 0; i < 60; i++) rect(g, rnd() * 1600, 376 + rnd() * 110, 22 + rnd() * 40, 3, "#bcecdf", { rx: 1.5, opacity: .55 });
+    [[520, 405, 1], [1030, 420, .8], [250, 440, .7]].forEach(([x, y, s]) => {
+      const boat = add(g, "g", { transform: `translate(${x} ${y}) scale(${s})` });
+      rect(boat, -2, -92, 4, 92, "#07313a");
+      poly(boat, ["4,-88", "4,-12", "56,-12"], "#fff7ef");
+      poly(boat, ["-4,-72", "-4,-12", "-40,-12"], "#ffd25a");
+      poly(boat, ["-52,-4", "62,-4", "44,14", "-36,14"], "#e5604f");
+    });
+    const paints = ["#ffcf5c", "#f2826c", "#7ec4e8", "#f7a8c0", "#a5dcae", "#fbe7c6"];
+    let x = 540;
+    [104, 138, 92, 150, 118, 96, 128].forEach((h, i) => {
+      const w = 70 + (i % 3) * 8, color = paints[i % paints.length], top = 502 - h;
+      block(g, x, 502, w, h, color, 12);
+      poly(g, [`${x - 5},${top}`, `${x + w / 2},${top - 34}`, `${x + w + 5},${top}`], i % 2 ? "#b4483f" : "#2d6d7c");
+      for (let wy = top + 14; wy < 446; wy += 38) {
+        [x + 13, x + w - 27].forEach(wx => {
+          rect(g, wx - 5, wy, 5, 22, "#07313a", { opacity: .55 });
+          rect(g, wx, wy, 14, 22, "#fff7ef");
+          rect(g, wx + 14, wy, 5, 22, "#07313a", { opacity: .55 });
+        });
+      }
+      path(g, `M${x + w / 2 - 12} 502 V474 a12 12 0 0 1 24 0 V502Z`, "#6b3b33");
+      x += w + 12;
+    });
+    rect(g, 470, 502, 690, 58, "#d9b48a");
+    for (let sx = 486; sx < 1140; sx += 54) rect(g, sx, 522, 32, 6, "#b78f68", { rx: 3 });
+    [[505, 510, 165, -26], [1135, 510, 185, 24], [1180, 520, 130, 40]].forEach(p => palm(g, ...p, "#7a5236", "#1f7a55"));
+    seam(g);
+  }
+
+  const places = {
+    south: ["Where it starts. Hillside neighborhoods, port towns and the family you grew up with. The people you knew then have not forgotten you.", "Mountains and a crowded hillside with a cable car"],
+    florida: ["Where you try to make it. Glass towers, marinas, nightclubs, and rent that is due on Friday.", "Waterfront towers and hotels at night"],
+    caribbean: ["Where it spreads. Island ports, resorts and boats. Go there on holiday, or go there on business.", "Islands, sailboats and a painted waterfront"]
+  };
+  const buttons = document.querySelectorAll("button[data-region]");
+  buttons.forEach(button => button.addEventListener("click", () => {
+    const region = button.dataset.region;
+    document.documentElement.dataset.region = region;
+    buttons.forEach(other => other.setAttribute("aria-pressed", other === button));
+    document.getElementById("place-text").textContent = places[region][0];
+    svg.setAttribute("aria-label", places[region][1]);
+  }));
+})();
+</script>
+</body>
+</html>
